@@ -93,6 +93,56 @@ menuTabs.addEventListener("click", (e) => {
   }
 });
 
+// ===== FAQ ACCORDION =====
+const faqQuestions = document.querySelectorAll(".faq-question");
+
+faqQuestions.forEach(question => {
+  question.addEventListener("click", () => {
+    const isExpanded = question.getAttribute("aria-expanded") === "true";
+    
+    // Close all others
+    faqQuestions.forEach(q => {
+      q.setAttribute("aria-expanded", "false");
+      q.nextElementSibling.style.maxHeight = null;
+    });
+
+    // Toggle current
+    if (!isExpanded) {
+      question.setAttribute("aria-expanded", "true");
+      const answer = question.nextElementSibling;
+      answer.style.maxHeight = answer.scrollHeight + "px";
+    }
+  });
+});
+
+// ===== BOOKING FORM =====
+const bookingForm = document.getElementById("bookingForm");
+const bookingSuccess = document.getElementById("bookingSuccess");
+const bookAnotherBtn = document.getElementById("bookAnother");
+
+if (bookingForm) {
+  bookingForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    
+    // In a real app, you would send this data to a server or email API here.
+    // We'll just show the success state.
+    
+    bookingForm.style.display = "none";
+    bookingSuccess.style.display = "block";
+    
+    // Optional: scroll to success message
+    bookingSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+}
+
+if (bookAnotherBtn) {
+  bookAnotherBtn.addEventListener("click", () => {
+    bookingForm.reset();
+    bookingSuccess.style.display = "none";
+    bookingForm.style.display = "block";
+  });
+}
+
 // ===== SCROLL REVEAL =====
 const revealObserver = new IntersectionObserver(
   (entries) => {
@@ -111,7 +161,10 @@ document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el))
 // ===== SMOOTH SCROLL (fallback for older browsers) =====
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
   anchor.addEventListener("click", function (e) {
-    const target = document.querySelector(this.getAttribute("href"));
+    const targetId = this.getAttribute("href");
+    if (targetId === "#") return;
+    
+    const target = document.querySelector(targetId);
     if (target) {
       e.preventDefault();
       target.scrollIntoView({ behavior: "smooth", block: "start" });
